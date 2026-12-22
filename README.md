@@ -1,6 +1,9 @@
 # hyprqr
 
 Read a QR code straight off screen.
+
+![](Screenshot.png)
+
 ## Requirements
 | Package | Used for |
 | --- | --- |
