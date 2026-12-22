@@ -1,0 +1,5 @@
+*.qslog
+*.log
+*.zip
+.qmlls.ini
+*~

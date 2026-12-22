@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Freeze every monitor, then open the selection overlay.
+set -euo pipefail
+
+root="$(dirname "$(dirname "$(readlink -f "$0")")")"
+runtime="${XDG_RUNTIME_DIR:-/tmp}"
+
+for dep in qs grim magick zbarimg wl-copy hyprctl; do
+    command -v "$dep" >/dev/null || { notify-send "hyprqr" "Missing: $dep" || true; echo "missing: $dep" >&2; exit 1; }
+done
+
+exec 9>"$runtime/hyprqr.lock"
+flock -n 9 || exit 0
+
+dir="$(mktemp -d "$runtime/hyprqr.XXXXXX")"
+trap 'rm -rf "$dir"' EXIT
+
+while read -r output; do
+    grim -l 1 -o "$output" "$dir/$output.png"
+done < <(hyprctl monitors | awk '/^Monitor /{print $2}')
+
+HYPRQR_DIR="$dir" qs -p "$root" 9>&-
